@@ -1,0 +1,25 @@
+# Environment — never commit secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Node
+spectrum/node_modules/
+spectrum/dist/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# RocketRide (auto-populated by extension, not needed in repo)
+.rocketride/services-catalog.json
+.rocketride/schema/

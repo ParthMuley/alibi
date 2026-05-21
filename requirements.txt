@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+redis[asyncio]
+apscheduler
+google-generativeai
+pydantic
+python-dotenv
+httpx
+rocketride

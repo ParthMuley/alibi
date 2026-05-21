@@ -1,0 +1,227 @@
+{
+  "components": [
+    {
+      "id": "chat_1",
+      "provider": "chat",
+      "config": {
+        "hideForm": true,
+        "mode": "Source",
+        "parameters": {},
+        "type": "chat"
+      },
+      "ui": {
+        "position": {
+          "x": 20,
+          "y": 300
+        },
+        "measured": {
+          "width": 150,
+          "height": 66
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      }
+    },
+    {
+      "id": "agent_alibi_1",
+      "provider": "agent_rocketride",
+      "config": {
+        "instructions": [
+          "You are Alibi, a warm AI safety companion in iMessage. For every user message, follow these exact steps: STEP 1 - Call intent_classifier with {message} to get intent JSON (check_in/register_contact/safe_reply/sos/unknown, deadline, contact details). STEP 2 - Call distress_analyser with {message} to get tone JSON (distress_score 0-1, flag, signals). STEP 3 - If intent is register_contact AND contact_name and contact_number are present, call save_contact with {phone, contact_name, contact_number} to save to Redis. STEP 4 - Using BOTH JSON results together, write a warm 1-2 sentence reply. If distress flag true: acknowledge gently, offer 'reply call me'. If check_in and no contacts: ask who to contact. If register_contact: confirm saved. Sound human. Never mention tools or JSON."
+        ],
+        "max_waves": 5,
+        "parameters": {}
+      },
+      "ui": {
+        "position": {
+          "x": 240,
+          "y": 300
+        },
+        "measured": {
+          "width": 150,
+          "height": 86
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "input": [
+        {
+          "lane": "questions",
+          "from": "chat_1"
+        }
+      ]
+    },
+    {
+      "id": "llm_gemini_1",
+      "provider": "llm_gemini",
+      "config": {
+        "profile": "gemini-2_5-flash-lite",
+        "gemini-2_5-flash-lite": {
+          "apikey": "${ROCKETRIDE_GEMINI_KEY}"
+        },
+        "parameters": {}
+      },
+      "ui": {
+        "position": {
+          "x": 13.03164858746483,
+          "y": 473.5492458323616
+        },
+        "measured": {
+          "width": 150,
+          "height": 66
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "llm",
+          "from": "agent_alibi_1"
+        }
+      ]
+    },
+    {
+      "id": "memory_internal_1",
+      "provider": "memory_internal",
+      "config": {
+        "type": "memory_internal"
+      },
+      "ui": {
+        "position": {
+          "x": 198.08340831195437,
+          "y": 667.0718708615144
+        },
+        "measured": {
+          "width": 150,
+          "height": 40
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "memory",
+          "from": "agent_alibi_1"
+        }
+      ]
+    },
+    {
+      "id": "tool_intent_1",
+      "provider": "tool_http_request",
+      "config": {
+        "type": "tool_http_request",
+        "url": "http://localhost:8000/analyze/intent",
+        "method": "POST",
+        "description": "GEMINI 1: Intent Classifier. Input: {message: string}. Returns JSON: {intent, deadline, contact_name, contact_number}"
+      },
+      "ui": {
+        "position": {
+          "x": 457.7105484166327,
+          "y": 636.9683514125352
+        },
+        "measured": {
+          "width": 150,
+          "height": 40
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_alibi_1"
+        }
+      ]
+    },
+    {
+      "id": "tool_tone_1",
+      "provider": "tool_http_request",
+      "config": {
+        "type": "tool_http_request",
+        "url": "http://localhost:8000/analyze/tone",
+        "method": "POST",
+        "description": "GEMINI 2: Distress Analyser. Input: {message: string}. Returns JSON: {distress_score, flag, signals}"
+      },
+      "ui": {
+        "position": {
+          "x": 741.0085736865849,
+          "y": 616.5409632150136
+        },
+        "measured": {
+          "width": 150,
+          "height": 40
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_alibi_1"
+        }
+      ]
+    },
+    {
+      "id": "tool_save_contact_1",
+      "provider": "tool_http_request",
+      "config": {
+        "type": "tool_http_request",
+        "url": "http://localhost:8000/save-contact",
+        "method": "POST",
+        "description": "Redis: Save emergency contact. Input: {phone, contact_name, contact_number}. Returns: {ok, saved}"
+      },
+      "ui": {
+        "position": {
+          "x": 838.4442445014548,
+          "y": 541.2821645925652
+        },
+        "measured": {
+          "width": 150,
+          "height": 40
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_alibi_1"
+        }
+      ]
+    },
+    {
+      "id": "response_answers_1",
+      "provider": "response_answers",
+      "config": {
+        "laneName": "answers"
+      },
+      "ui": {
+        "position": {
+          "x": 460,
+          "y": 300
+        },
+        "measured": {
+          "width": 150,
+          "height": 66
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "input": [
+        {
+          "lane": "answers",
+          "from": "agent_alibi_1"
+        }
+      ]
+    }
+  ],
+  "project_id": "541b84c3-bc86-4fda-80bc-9064372d934b",
+  "viewport": {
+    "x": 56.49703874295824,
+    "y": 73.83121969415893,
+    "zoom": 0.828051106415611
+  },
+  "version": 1,
+  "docRevision": 12,
+  "source": "chat_1"
+}
